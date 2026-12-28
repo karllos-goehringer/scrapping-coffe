@@ -5,8 +5,8 @@ import requests
 from bs4 import BeautifulSoup
 
 from app.coleta.fontes.navegador import USER_AGENT
+from server.config import FONTES_URLS
 
-URL = "https://cooabriel.coop.br/cotacao-do-dia"
 HEADERS = {
     "User-Agent": USER_AGENT,
     "Accept": "application/json",
@@ -15,7 +15,7 @@ HEADERS = {
 
 def coletar_cooabriel():
     """Retorna as linhas da tabela de cotação, ou None se não houver tabela."""
-    resposta = requests.get(URL, headers=HEADERS, timeout=10)
+    resposta = requests.get(FONTES_URLS["cooabriel"], headers=HEADERS, timeout=10)
     resposta.raise_for_status()
 
     tabela = BeautifulSoup(resposta.text, "html.parser").find("table")

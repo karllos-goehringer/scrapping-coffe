@@ -16,6 +16,7 @@ __pycache__/
 .env
 *.env
 .env.*
+!.env.example
 secrets.json
 
 *.log

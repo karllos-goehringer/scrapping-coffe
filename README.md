@@ -13,6 +13,8 @@ Se uma fonte falhar, a chave dela vem `null` e o motivo aparece em `erros` (a Co
 
 O Incaper (https://incaper.es.gov.br/mercado-agricola) não é coletado: a página não publica preço de café e direciona para o CCCV.
 
+Coleta automática: por padrão, a cada 2 horas a partir de 00:00 (horário de Brasília). Se nenhuma fonte trouxer dados diferentes da última coleta salva, a coleta é descartada; a comparação ignora `atualizado_em` e fontes que falharam. A mesma regra vale para `/coletar-cotacoes`, que informa em `salva` se houve gravação.
+
 Documentação:
   rode a rota localhost/docs para acessar a documentação da API.
 
@@ -26,7 +28,7 @@ server/            configurações do servidor
   scheduler.py     agendador de tarefas
 app/               funcionalidades
   saude/           GET /index
-  coleta/          GET|POST /coletar-cotacoes e coleta automática (30 min)
+  coleta/          GET|POST /coletar-cotacoes e coleta automática
     fontes/        um arquivo por site coletado
   cotacoes/        GET /cotacoes
   historico/       GET /historico e DELETE /historico/limpar
@@ -36,7 +38,20 @@ Execução local:
 pip install -r requirements.txt
 uvicorn main:app --reload
 ```
-A conexão com o banco é definida pela variável `MONGO_URI` (aceita arquivo `.env`).
+Variáveis de ambiente (copie `.env.example` para `.env`; reinicie a API após alterar):
+
+| Variável | Padrão | Descrição |
+|---|---|---|
+| `MONGO_URI` | `mongodb://mongo-db:27017/` | conexão com o MongoDB |
+| `COLETA_INTERVALO_HORAS` | `2` | intervalo entre coletas, de 1 a 24 |
+| `COLETA_HORARIO_INICIO` | `00:00` | horário da primeira coleta do dia (HH:MM) |
+| `FUSO_HORARIO` | `America/Sao_Paulo` | fuso dos horários de coleta |
+| `FONTES_ATIVAS` | todas | chaves das fontes a coletar, separadas por vírgula |
+| `URL_COOABRIEL`, `URL_CCCV`, `URL_NOTICIAS_AGRICOLAS_CONILON`, `URL_NOTICIAS_AGRICOLAS_PAINEL`, `URL_COTACAO_DO_CAFE_ES`, `URL_COTACAO_DO_CAFE_SAO_GABRIEL` | ver tabela de fontes | endereço de cada fonte |
+
+Fontes fora de `FONTES_ATIVAS` não aparecem nas novas coletas. As URLs servem para acompanhar mudanças de endereço: cada coletor lê o formato do seu site, então um site diferente exige um novo coletor em `app/coleta/fontes/`.
+
+Os horários se repetem todo dia a partir do início. Se o intervalo não dividir 24, o último intervalo do dia é menor.
 
 Postman:
   importe [postman/cotacoes-cafe.postman_collection.json](postman/cotacoes-cafe.postman_collection.json) e ajuste a variável `base_url` (padrão `http://localhost:8000`).

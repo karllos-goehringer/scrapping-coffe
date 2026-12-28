@@ -3,10 +3,7 @@ from datetime import date, timedelta
 
 from app.coleta.fontes.conversao import converter_numero, extrair_data, textos_das_celulas
 from app.coleta.fontes.navegador import baixar_pagina
-
-URL_BASE = "https://cotacaodocafe.com/cotacao"
-URL_ESPIRITO_SANTO = f"{URL_BASE}/cafe-conilon-espirito-santo/"
-URL_SAO_GABRIEL = f"{URL_BASE}/cafe-conilon-sao-gabriel-da-palha-es/"
+from server.config import FONTES_URLS
 
 DIAS_HISTORICO = 30
 
@@ -33,8 +30,8 @@ def _ultimos_dias(historico):
     return [item for item in historico if item["data"] >= limite]
 
 
-def _coletar(url, fonte, coluna):
-    pagina = baixar_pagina(url)
+def _coletar(fonte, coluna):
+    pagina = baixar_pagina(FONTES_URLS[fonte])
 
     cotacoes = []
     historico = []
@@ -69,9 +66,9 @@ def _coletar(url, fonte, coluna):
 
 def coletar_espirito_santo():
     """Retorna os preços do conilon por município do ES e o histórico de Vitória."""
-    return _coletar(URL_ESPIRITO_SANTO, "cotacao_do_cafe_es", "local")
+    return _coletar("cotacao_do_cafe_es", "local")
 
 
 def coletar_sao_gabriel():
     """Retorna os preços dos tipos 7 e 8 na Cooabriel e o histórico do tipo 7."""
-    return _coletar(URL_SAO_GABRIEL, "cotacao_do_cafe_sao_gabriel", "tipo")
+    return _coletar("cotacao_do_cafe_sao_gabriel", "tipo")

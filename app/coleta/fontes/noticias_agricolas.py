@@ -3,9 +3,7 @@ import unicodedata
 
 from app.coleta.fontes.conversao import converter_numero, extrair_data, textos_das_celulas
 from app.coleta.fontes.navegador import baixar_pagina
-
-URL_PAINEL = "https://www.noticiasagricolas.com.br/cotacoes/cafe"
-URL_CONILON = f"{URL_PAINEL}/cafe-conillon-disponivel-vitoria-es"
+from server.config import FONTES_URLS
 
 
 def _nome_da_coluna(cabecalho):
@@ -62,7 +60,7 @@ def _ler_tabela(tabela):
 
 def coletar_painel():
     """Retorna todos os indicadores do painel de café, ou None se não houver."""
-    pagina = baixar_pagina(URL_PAINEL)
+    pagina = baixar_pagina(FONTES_URLS["noticias_agricolas_painel"])
 
     indicadores = []
     for bloco in pagina.select("div.cotacao"):
@@ -81,7 +79,7 @@ def coletar_painel():
 
 def coletar_conilon():
     """Retorna os últimos fechamentos do conilon no ES, do mais recente ao mais antigo."""
-    pagina = baixar_pagina(URL_CONILON)
+    pagina = baixar_pagina(FONTES_URLS["noticias_agricolas_conilon"])
 
     fechamentos = []
     for bloco in pagina.select("div.cotacao"):

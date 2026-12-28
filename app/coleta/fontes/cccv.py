@@ -3,8 +3,8 @@ from bs4 import BeautifulSoup
 
 from app.coleta.fontes.conversao import converter_numero
 from app.coleta.fontes.navegador import USER_AGENT
+from server.config import FONTES_URLS
 
-URL = "https://www.cccv.org.br/cotacao/"
 HEADERS = {
     "User-Agent": USER_AGENT,
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
@@ -16,7 +16,7 @@ HEADERS = {
 
 def coletar_cccv():
     """Retorna a cotação do dia e a média mensal, ou None se não houver dados."""
-    resposta = requests.get(URL, headers=HEADERS, timeout=20)
+    resposta = requests.get(FONTES_URLS["cccv"], headers=HEADERS, timeout=20)
     resposta.raise_for_status()
 
     soup = BeautifulSoup(resposta.text, "html.parser")

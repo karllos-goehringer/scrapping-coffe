@@ -5,12 +5,12 @@ from datetime import datetime, timezone
 from app.coleta.fontes import cotacao_do_cafe, noticias_agricolas
 from app.coleta.fontes.cccv import coletar_cccv
 from app.coleta.fontes.cooabriel import coletar_cooabriel
+from server.config import FONTES_ATIVAS
 from server.database import colecao
 
 logger = logging.getLogger(__name__)
 
-# Chave na resposta da API -> (nome exibido nos erros, função de coleta)
-FONTES = {
+FONTES_DISPONIVEIS = {
     "cooabriel": ("Cooabriel", coletar_cooabriel),
     "cccv": ("CCCV", coletar_cccv),
     "noticias_agricolas_conilon": ("Notícias Agrícolas (Conilon)", noticias_agricolas.coletar_conilon),
@@ -18,6 +18,7 @@ FONTES = {
     "cotacao_do_cafe_es": ("Cotação do Café (ES)", cotacao_do_cafe.coletar_espirito_santo),
     "cotacao_do_cafe_sao_gabriel": ("Cotação do Café (São Gabriel)", cotacao_do_cafe.coletar_sao_gabriel),
 }
+FONTES = {chave: fonte for chave, fonte in FONTES_DISPONIVEIS.items() if chave in FONTES_ATIVAS}
 
 
 def _buscar_ultima_cooabriel():
@@ -63,9 +64,40 @@ def coletar_cotacoes_dos_sites():
     return resposta
 
 
+def _sem_horario_de_atualizacao(dados):
+    if isinstance(dados, dict):
+        return {
+            chave: _sem_horario_de_atualizacao(valor)
+            for chave, valor in dados.items()
+            if chave != "atualizado_em"
+        }
+    if isinstance(dados, list):
+        return [_sem_horario_de_atualizacao(item) for item in dados]
+    return dados
+
+
+def _tem_novidade(coleta, anterior):
+    """Indica se alguma fonte trouxe dados diferentes dos da coleta anterior.
+
+    Fontes que falharam são ignoradas: ficar fora do ar não é um dado novo.
+    """
+    return any(
+        coleta[chave]
+        and _sem_horario_de_atualizacao(coleta[chave])
+        != _sem_horario_de_atualizacao(anterior.get(chave))
+        for chave in FONTES
+    )
+
+
 def coletar_e_salvar_cotacoes():
+    """Coleta as fontes e salva o resultado, exceto se repetir a última coleta."""
     resposta = coletar_cotacoes_dos_sites()
+    anterior = colecao.find_one(sort=[("data_coleta", -1)])
+
+    if anterior and not _tem_novidade(resposta, anterior):
+        logger.info("Coleta descartada: sem mudanças em relação à %s.", anterior["_id"])
+        return {**resposta, "_id": str(anterior["_id"]), "salva": False}
+
     resultado_insert = colecao.insert_one(resposta)
-    resposta["_id"] = str(resultado_insert.inserted_id)
-    logger.info("Cotações coletadas e salvas. ID: %s", resposta["_id"])
-    return resposta
+    logger.info("Cotações coletadas e salvas. ID: %s", resultado_insert.inserted_id)
+    return {**resposta, "_id": str(resultado_insert.inserted_id), "salva": True}

@@ -13,7 +13,6 @@ def limpar_historico_mes(
     return service.limpar_mes(mes, ano)
 
 
-# `pagina`, `limite` e `limit` são nomes alternativos de `page` e `per_page`.
 @router.get("")
 def ver_historico(
     page: int = Query(1, ge=1),

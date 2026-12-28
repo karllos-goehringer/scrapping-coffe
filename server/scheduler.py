@@ -1,3 +1,5 @@
 from apscheduler.schedulers.background import BackgroundScheduler
 
-scheduler = BackgroundScheduler(timezone="UTC")
+from server.config import FUSO_HORARIO
+
+scheduler = BackgroundScheduler(timezone=FUSO_HORARIO)
