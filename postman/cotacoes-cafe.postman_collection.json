@@ -1,0 +1,218 @@
+{
+  "info": {
+    "name": "API Cotações de Café Integrada",
+    "description": "Cotações de café coletadas de várias fontes. Ajuste a variável `base_url` da coleção para o endereço do servidor.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000"
+    }
+  ],
+  "item": [
+    {
+      "name": "Saúde",
+      "item": [
+        {
+          "name": "Verificar status",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/index",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "index"
+              ]
+            },
+            "description": "Confirma que a API está no ar."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Coleta",
+      "item": [
+        {
+          "name": "Coletar cotações agora",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/coletar-cotacoes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "coletar-cotacoes"
+              ]
+            },
+            "description": "Coleta todas as fontes, salva no histórico e retorna o resultado. Também aceita GET.\n\nLimite de 5 requisições por minuto por cliente; acima disso retorna 429. Fontes que falharem vêm `null`, com o motivo em `erros` (a Cooabriel usa o último valor salvo, se houver)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cotações",
+      "item": [
+        {
+          "name": "Obter última cotação",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/cotacoes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cotacoes"
+              ]
+            },
+            "description": "Retorna a coleta mais recente salva, sem acessar os sites."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Histórico",
+      "item": [
+        {
+          "name": "Listar histórico",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/historico?page=1&per_page=10",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "historico"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Página (mínimo 1)"
+                },
+                {
+                  "key": "per_page",
+                  "value": "10",
+                  "description": "Itens por página (1 a 100)"
+                },
+                {
+                  "key": "pagina",
+                  "value": "1",
+                  "description": "Alternativa a page; tem prioridade",
+                  "disabled": true
+                },
+                {
+                  "key": "limite",
+                  "value": "10",
+                  "description": "Alternativa a per_page; tem prioridade",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Alternativa a per_page; usada se limite não for enviado",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Lista as coletas salvas, da mais recente para a mais antiga."
+          }
+        },
+        {
+          "name": "Limpar mês do histórico",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/historico/limpar?mes=1&ano=2000",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "historico",
+                "limpar"
+              ],
+              "query": [
+                {
+                  "key": "mes",
+                  "value": "1",
+                  "description": "Mês (1 a 12)"
+                },
+                {
+                  "key": "ano",
+                  "value": "2000",
+                  "description": "Ano (2000 a 2100)"
+                }
+              ]
+            },
+            "description": "ATENÇÃO: apaga definitivamente todas as coletas do mês informado.\n\nOs valores padrão (01/2000) não têm registros, para que executar a coleção inteira não apague dados. Troque mes e ano para usar."
+          }
+        }
+      ]
+    }
+  ]
+}
