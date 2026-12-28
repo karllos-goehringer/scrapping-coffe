@@ -21,12 +21,12 @@ FONTES_DISPONIVEIS = {
 FONTES = {chave: fonte for chave, fonte in FONTES_DISPONIVEIS.items() if chave in FONTES_ATIVAS}
 
 
-def _buscar_ultima_cooabriel():
+def _buscar_ultimo_valor(chave):
     ultimo_registro = colecao.find_one(
-        {"cooabriel": {"$ne": None}},
+        {chave: {"$ne": None}},
         sort=[("data_coleta", -1)],
     )
-    return ultimo_registro["cooabriel"] if ultimo_registro else None
+    return ultimo_registro[chave] if ultimo_registro else None
 
 
 def _coletar_fonte(coletor):
@@ -55,11 +55,11 @@ def coletar_cotacoes_dos_sites():
         elif not dados:
             resposta["erros"].append(f"{nome} indisponível ou sem dados para a cotação.")
 
-        if chave == "cooabriel" and not dados:
-            ultima_cooabriel = _buscar_ultima_cooabriel()
-            if ultima_cooabriel:
-                resposta["cooabriel"] = ultima_cooabriel
-                resposta["erros"].append("Cooabriel indisponível. Utilizando o último valor salvo no histórico.")
+        if not dados:
+            ultimo_valor = _buscar_ultimo_valor(chave)
+            if ultimo_valor:
+                resposta[chave] = ultimo_valor
+                resposta["erros"].append(f"{nome} indisponível. Utilizando o último valor salvo no histórico.")
 
     return resposta
 
@@ -79,7 +79,7 @@ def _sem_horario_de_atualizacao(dados):
 def _tem_novidade(coleta, anterior):
     """Indica se alguma fonte trouxe dados diferentes dos da coleta anterior.
 
-    Fontes que falharam são ignoradas: ficar fora do ar não é um dado novo.
+    Fontes que falharam repetem o último valor salvo, então não contam como novidade.
     """
     return any(
         coleta[chave]

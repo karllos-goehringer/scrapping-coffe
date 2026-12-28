@@ -9,7 +9,7 @@ Fontes atuais:
 | `cotacao_do_cafe_es` | https://cotacaodocafe.com/cotacao/cafe-conilon-espirito-santo/ | preço por município e histórico de 30 dias |
 | `cotacao_do_cafe_sao_gabriel` | https://cotacaodocafe.com/cotacao/cafe-conilon-sao-gabriel-da-palha-es/ | tipos 7 e 8 e histórico de 30 dias |
 
-Se uma fonte falhar, a chave dela vem `null` e o motivo aparece em `erros` (a Cooabriel usa o último valor salvo).
+Se uma fonte falhar, a API mantém o último valor salvo dela e informa o motivo em `erros`; as demais são atualizadas normalmente. A chave só vem `null` se a fonte nunca foi coletada com sucesso.
 
 O Incaper (https://incaper.es.gov.br/mercado-agricola) não é coletado: a página não publica preço de café e direciona para o CCCV.
 

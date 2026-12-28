@@ -72,7 +72,7 @@
                 "coletar-cotacoes"
               ]
             },
-            "description": "Coleta todas as fontes, retorna o resultado e salva no histórico somente se houver mudança em relação à última coleta. O campo `salva` indica se foi gravada; se não foi, `_id` é o do registro anterior. Também aceita GET.\n\nLimite de 5 requisições por minuto por cliente; acima disso retorna 429. Fontes que falharem vêm `null`, com o motivo em `erros` (a Cooabriel usa o último valor salvo, se houver)."
+            "description": "Coleta todas as fontes, retorna o resultado e salva no histórico somente se houver mudança em relação à última coleta. O campo `salva` indica se foi gravada; se não foi, `_id` é o do registro anterior. Também aceita GET.\n\nLimite de 5 requisições por minuto por cliente; acima disso retorna 429. Fontes que falharem mantêm o último valor salvo, com o motivo em `erros`; só vêm `null` se nunca foram coletadas."
           }
         }
       ]
